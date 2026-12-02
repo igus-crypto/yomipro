@@ -9,6 +9,8 @@ $uwsc=getinistr($ini,"path","uwsc");
 //0x12:alt
 #fs=0;#fc=0;
 
+
+
 setmenudelay 700;
 mousemenu
 "&@ フィードバック準備",          // 1
@@ -18,8 +20,9 @@ mousemenu
 "&K キンドル用に変換",            // 5
 "&R ルビ削除",                    // 6
 "&S 選択文字変換",                // 7
-"&Y 読み上げファイル作成",        // 8
-"&/ 折り返しをウィンドウ幅";      // 9
+"&T 選択範囲を置換",              // 8
+"&Y 読み上げファイル作成",        // 9
+"&/ 折り返しをウィンドウ幅";      //10
 //message str(result);
 #res=result;
 if(iskeydown(0x11))#fc=1;
@@ -49,12 +52,14 @@ if(#res==0){endmacro;
   // run "rubyw "+currentmacrodirectory+"\\replace3.rbw";
 }else if(#res==7){   //【S】 選択文字変換
   execmacro currentmacrodirectory+"\\選択文字変換.mac";
-}else if(#res==8){   //【Y】 読み上げファイル作成
+}else if(#res==8){   //【T】 選択範囲を置換
+  execmacro currentmacrodirectory+"\\\\選択範囲を置換.mac";
+}else if(#res==9){   //【Y】 読み上げファイル作成
   execmacro currentmacrodirectory+"\\読み上げファイル作成.mac";
   //#x=x;#y=y;selectall;copy;moveto #x,#y; 
   //runsync2 "rubyw "+currentmacrodirectory+"\\del_oya.rbw "+filename;
   //execmacro directory + "\\tmp.mac";
-}else if(#res==9){   //【/】 折り返しをウィンドウ幅
+}else if(#res==10){   //【/】 折り返しをウィンドウ幅
   //message getconfig("AutoAdjustOrikaeshi");endmacro;
   $a=getconfig("AutoAdjustOrikaeshi");
   if($a=="1"){

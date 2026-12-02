@@ -69,7 +69,7 @@ arr=arr.map{|e|
       map.with_index{|f,i| c[i]=c[i-1] unless c[i];f[0]+c[i]+f[2]}.join
   end
   print "e=";p e
-  e=e.gsub(%r|(《[^《》]*)\/-([^《》]*》)|,"\\1/=\\2") unless /s/=~opt
+  e=e.gsub(%r|(《[^《》]*)\/-([^《》]*》)|,"\\1/=\\2") unless %r|s|=~opt
   print "e=";p e
   if /=>$/=~e
     if /s/=~opt
@@ -164,6 +164,10 @@ unless /s/=~opt
 end
 st=st.split(%r|\R|).reverse.join("\n") if /c/=~opt
 print "st=";p st
+st2=st.split(%r|\R|).map{|e|
+  e=e.gsub("《-","《") if %r|p11|=~e
+  e}.join("\n")
+st=st2+"\n" if st2!=st
 cbd.setText(st)
 
 __END__

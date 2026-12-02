@@ -143,7 +143,7 @@ class Array
           gsub(%r|.*:?\(?\d*\):|,"").gsub(%r| =>.*|,"").gsub("=","").
           gsub(%r|,?[srp]\d+|,"").gsub(" //"," ,").gsub(/\([^\(\)]+\)/,"").
           gsub(%r|[a-z0-9._]*t::|,"").gsub(%r|^([ 　])*[+%!#~]|){$1.to_s+" "}.
-          gsub("｜","").gsub(",+",",").gsub(%r|[/]$|,"").gsub("◇","▓")
+          gsub("｜","").gsub(",+",",").gsub(%r|[/]$|,"").gsub("◇","❑")
       end
     }
   end
@@ -182,12 +182,9 @@ elsif /w/=~opt
   #print "ar=";p ar
 end
 
-#ar=ar.map{|e| e.gsub(%r|《\+|,"《").del_oya.gsub(%r|《[^》]*$|,"").
-#  gsub(%r|.*:?\(?\d*\):|,"").gsub(%r| =>.*|,"").gsub("=","").
-#  gsub(%r|,?[srp]\d+|,"").gsub(" //"," ,").gsub(/\([^\(\)]+\)/,"").
-#  gsub(%r|[a-z0-9._]*t::|,"").gsub(%r|^([ 　])*[+%!#~]|){$1.to_s+" "}.
-#  gsub("｜","").gsub(",+",",").gsub(%r|[/]$|,"").gsub("◇","▓")}
 ar=ar.to_e
+ar = ar.chunk{|s| s=="❑" || s=="❑。"}.
+  flat_map{|k,v| k ? ["❑"] : v}
 print "ar=";p ar
 
 if /t/=~opt
