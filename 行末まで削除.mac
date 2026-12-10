@@ -1,5 +1,22 @@
-﻿
-if(iskeydown(0x12)){ //alt;
+﻿//行末まで削除
+
+#alt=0;#shi=0;#ctr=0;
+if(iskeydown(0x10))#shi=1;
+if(iskeydown(0x11))#ctr=1;
+if(iskeydown(0x12))#alt=1;
+
+if(#shi && #ctr && #alt && (!selecting)){
+  disabledraw;begingroupundo;
+  #x0=x;#y0=y;#c0=column;#n=0;
+  while(y<linecount-1){
+    beginsel;golineend2;
+    if(column>#c0)delete;
+    #n=#n+1;
+    moveto #x0,#y0+#n;
+  }
+  escape;moveto #x0,#y0;
+  enabledraw;endgroupundo;endmacro;
+}else if(#alt){ //alt;
   if(selecting){searchup "(?<=[:]).|^",regular;cut;}
   else{beginsel;searchup "(?<=[:]).|^",regular;cut;}
 }else{
