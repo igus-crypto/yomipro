@@ -1,0 +1,150 @@
+//ナンプレを解く
+//使い方
+//１．問題となるテキストを準備
+//    ・空欄には1～9以外の文字を入力
+//    ・以降が空欄の場合省略可
+//２．問題全体を範囲選択してマクロ実行
+//３．末尾に回答が書き込まれる
+//４．解題の過程は tmp_log.txt に書き出される
+
+begingroupundo;disabledraw;cut;
+runsync2 "rubyw -x "+currentmacrofilename;
+paste;endgroupundo;enabledraw;endmacro;
+
+/*
+#/
+#! ruby
+# encoding: utf-8
+
+$stdout=open("tmp_log.txt","w")
+$stderr=open("tmp_err.txt","w")
+
+require 'clipboard'
+
+class Array
+  def to_masu
+    e=self
+    [e[0][0..2]+e[1][0..2]+e[2][0..2],
+     e[0][3..5]+e[1][3..5]+e[2][3..5],
+     e[0][6..8]+e[1][6..8]+e[2][6..8],
+     e[3][0..2]+e[4][0..2]+e[5][0..2],
+     e[3][3..5]+e[4][3..5]+e[5][3..5],
+     e[3][6..8]+e[4][6..8]+e[5][6..8],
+     e[6][0..2]+e[7][0..2]+e[8][0..2],
+     e[6][3..5]+e[7][3..5]+e[8][3..5],
+     e[6][6..8]+e[7][6..8]+e[8][6..8]]
+  end
+
+  def to_n
+    self.map{|e| e.map{|f| f.is_a?(Array) && f.size==1 ? f[0] : f}}
+  end
+
+  def to_p
+    return "error" if self==["error"]
+    self.map{|e| e.map{|f| f.is_a?(Array) ? "[#{f.join}]" : f}
+      .join(",")}.join("\n")
+  end
+
+  def solve
+    ay=self
+    at=ay.transpose
+    as=ay.to_masu
+    ay.map!{|e|
+      n=e.reject{|f| f.is_a?(Array)}.to_a
+      e.map{|f| f.is_a?(Array) ? f-n : f}}.to_n
+    at.map!{|e|
+      n=e.reject{|f| f.is_a?(Array)}.to_a
+      e.map{|f| f.is_a?(Array) ? f-n : f}}.to_n
+    as.map!{|e|
+      n=e.reject{|f| f.is_a?(Array)}.to_a
+      e.map{|f| f.is_a?(Array) ? f-n : f}}.to_n
+    puts "ay=";puts ay.to_p
+    puts "at=";puts at.to_p
+    puts "as=";puts as.to_p
+    jy=ay.map{|e| e.select{|f| f.is_a?(Array) && e.count(f)==f.size}.uniq}
+    jt=at.map{|e| e.select{|f| f.is_a?(Array) && e.count(f)==f.size}.uniq}
+    js=as.map{|e| e.select{|f| f.is_a?(Array) && e.count(f)==f.size}.uniq}
+    ck=(ay+at+as).map{|e| e.reject{|f| f.is_a?(Array)}}.
+      map{|e| e.map{|f| e.count(f)}.uniq}.uniq-[[1]]
+    if ck.flatten.size>0
+      return ay=["error"]
+    end
+    ay=ay.map.with_index{|e,i|#p jy[i][0]
+      if jy[i]!=[]
+        e.map{|f| f.is_a?(Array) && f!=jy[i][0] ? f-jy[i][0] : f}
+      else
+        e
+      end}
+    at=at.map.with_index{|e,i|#p jt[i][0]
+      if jt[i]!=[]
+        e.map{|f| f.is_a?(Array) && f!=jt[i][0] ? f-jt[i][0] : f}
+      else
+        e
+      end}
+    as=as.map.with_index{|e,i|#p js[i][0]
+      if js[i]!=[]
+        e.map{|f| f.is_a?(Array) && f!=js[i][0] ? f-js[i][0] : f}
+      else
+        e
+      end}
+    at=at.transpose
+    as=as.to_masu
+    ay=ay.map.with_index{|e,i| e.map.with_index{|f,j|
+      f.is_a?(Array) ? f&at[i][j]&as[i][j] : f}}.to_n
+  end
+  def solves(n)
+    ay=self
+    100.times{|i|
+      puts "\n#{i+n}回目"
+      ar=ay.solve
+      puts "ar=";puts ar.to_p
+      return [ar,i+n] if ar==ay
+      return [ar,i+n+1] if ar==["error"]
+      ay=ar}
+    [ay, n+100]
+  end
+end
+
+# Windows 版 clipboard は UTF-16LE を返す。使用中は空文字になるので再試行する。
+input = ''
+10.times do |attempt|
+  sleep 0.05 if attempt > 0
+  input = Clipboard.paste.encode('UTF-8').partition("\0").first
+  break unless input.empty?
+end
+abort 'クリップボードから問題を取得できませんでした。' if input.empty?
+rows = input.split(/\r\n|\n|\r/, -1)
+ay = Array.new(9) do |i|
+  line = rows[i].to_s
+  Array.new(9) { |j| /[1-9]/ =~ line[j] ? line[j].to_i : (1..9).to_a }
+end
+
+arr, ans, cnt = [ay], [], 1
+until arr.empty?
+  ay, cnt = arr.pop.solves(cnt)
+  if ay == ["error"]
+    puts "ダメだった orz"
+    next
+  end
+
+  # 候補の少ないマスから試し、候補が尽きた盤面は棄却する。
+  candidates = ay.flatten(1).grep(Array).min_by(&:size)
+  unless candidates
+    ans = ay
+    break
+  end
+  candidates.reverse_each do |digit|
+    puts "#{candidates} が #{digit} として検討"
+    arr << ay.map { |row| row.map { |cell| cell.equal?(candidates) ? digit : cell } }
+  end
+  cnt += 1
+end
+
+st=ans.map.with_index{|e,i|
+  s=e.each_slice(3).map{|f| f.join}.join(" ")
+  i%3==2 ? s+"\n" : s}.join("\n")
+st="\nerror\n" if st==""
+Clipboard.copy(st.gsub(/\r?\n/, "\r\n"))
+
+__END__
+*/
