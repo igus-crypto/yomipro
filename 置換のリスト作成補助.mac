@@ -1,11 +1,14 @@
-disabledraw;begingroupundo;beginclipboardread;
+setcompatiblemode 0x00002000;
+disabledraw;begingroupundo;
+//beginclipboardread;
 //if(selecting){selectline 1;}
 //else{golinetop2;beginsel;golineend2;}
 selectline 1;
 #y1=seltoplineno;#y2=selendlineno;cut;
 runsync2 "rubyw -x "+currentmacrofilename;
 //paste;moveto2 1,#y1;beginsel;moveto2 1,#y2;left;//golineend2;
-paste;moveto2 1,#y1;golineend2;
+#x0=x;#y0=y;paste;beginsel;moveto #x0,#y0;
+//moveto2 1,#y1;golineend2;
 endgroupundo;enabledraw;
 
 

@@ -16,7 +16,7 @@ if(#shi && #ctr && #alt && (!selecting)){
   }
   escape;moveto #x0,#y0;
   enabledraw;endgroupundo;endmacro;
-}else if(#alt){ //alt;
+}else if(#shi){
   if(selecting){searchup "(?<=[:]).|^",regular;cut;}
   else{beginsel;searchup "(?<=[:]).|^",regular;cut;}
 }else{
